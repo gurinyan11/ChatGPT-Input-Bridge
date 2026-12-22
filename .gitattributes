@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.macro text eol=lf
+*.zip binary
+*.xpi binary

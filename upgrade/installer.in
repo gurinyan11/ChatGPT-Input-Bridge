@@ -1,0 +1,111 @@
+#!/data/data/com.termux/files/usr/bin/python
+"""ChatGPT Input Bridge 8-4. Offline Termux upgrade for the 8-2 combined macro."""
+import fcntl
+import hashlib
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+BASE = Path.home() / 'bridge-test'
+BACKUP = BASE / 'pre86'
+OLD = @@OLD@@
+NEW = @@NEW@@
+FILES = @@FILES@@
+
+def check(path, allowed):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('MISSING_OR_UNSAFE '+path.name)
+    data=path.read_bytes()
+    if hashlib.sha256(data).hexdigest() not in allowed:
+        raise ValueError('VERSION_MISMATCH '+path.name)
+    return data
+
+def save_backup(path, data):
+    # Exclusive create under the common lock. Never replace an existing backup.
+    dest=path.open("xb")
+    try:
+        with dest:
+            dest.write(data)
+            dest.flush()
+            os.fsync(dest.fileno())
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
+
+def replace_runner(path, data):
+    # Flush and close the temporary file before switching the runner.
+    f=tempfile.NamedTemporaryFile(dir=path.parent,delete=False)
+    tmp=Path(f.name)
+    try:
+        with f:
+            f.write(data)
+            f.flush()
+            os.fchmod(f.fileno(),0o700)
+            os.fsync(f.fileno())
+        os.replace(tmp,path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+def apply(undo):
+    before={k:check(BASE/k,(OLD[k],NEW[k])) for k in OLD}
+    if undo and all(before[k]!=FILES[k] for k in OLD):
+        print('Bridge 8-2 RESTORED')
+        return
+    if BACKUP.is_symlink():
+        raise ValueError('UNSAFE_BACKUP')
+    if not undo:
+        BACKUP.mkdir(mode=0o700,exist_ok=True)
+    original={}
+    for k in OLD:
+        path=BACKUP/k
+        if not undo and not path.exists() and not path.is_symlink():
+            if before[k]==FILES[k]:
+                raise ValueError('MISSING_BACKUP '+k)
+            save_backup(path,before[k])
+        original[k]=check(path,(OLD[k],))
+    desired=original if undo else FILES
+    for k,data in desired.items():
+        if hashlib.sha256(data).hexdigest()!=(OLD if undo else NEW)[k]:
+            raise ValueError('DAMAGED_INSTALLER '+k)
+        compile(data,str(BASE/k),'exec')
+    changed=[]
+    try:
+        for k,data in desired.items():
+            if before[k]!=data:
+                replace_runner(BASE/k,data)
+                changed.append(k)
+            check(BASE/k,((OLD if undo else NEW)[k],))
+    except BaseException:
+        for k in reversed(changed):
+            replace_runner(BASE/k,before[k])
+        raise
+    print('Bridge 8-2 RESTORED' if undo else 'Bridge 8-4 READY 64 MiB')
+    inbox=Path('/storage/emulated/0/Download/ChatGPTBridgeTest/in84')
+    if not undo:
+        try:
+            if any(p.name!='.nomedia' for p in inbox.iterdir()):
+                print('in84 に残留ファイルがあります。共有停止中に python -I ~/bridge-test/file84.py --recover で退避してください。')
+        except OSError:
+            print('CHECK_INBOX_ACCESS')
+
+def main():
+    os.umask(0o077)
+    if sys.argv[1:] not in (['--upgrade'],['--rollback']):
+        print('python -I /sdcard/Download/Bridge86_fix1.py --upgrade  または --rollback')
+        return 2
+    try:
+        if BASE.is_symlink() or not BASE.is_dir() or (BASE/'file84.lock').is_symlink():
+            raise ValueError('CHECK_BASE')
+        with (BASE/'file84.lock').open('a') as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            apply(sys.argv[1]=='--rollback')
+        return 0
+    except BlockingIOError:
+        print('BUSY')
+    except (OSError,ValueError,SyntaxError) as exc:
+        print('UPDATE_ERROR',exc)
+    return 1
+
+if __name__=='__main__':
+    sys.exit(main())
