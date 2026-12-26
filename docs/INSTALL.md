@@ -1,6 +1,6 @@
 # Android 版の導入と復旧
 
-ChatGPT Input Bridge v0.5.0 は、Android で共有した内容を Firefox の既存の ChatGPT 会話に下書きとして入れます。拡張 0.5.0、MacroDroid「統合共有 8-2」、Termux 8-4 fix1 が稼働中なら再導入は不要です。
+ChatGPT Input Bridge v0.5.2 は、Android で共有した内容を Firefox の既存の ChatGPT 会話に下書きとして入れます。拡張 0.5.0 または 0.5.1、MacroDroid「統合共有 8-2」、Termux 8-4 fix1 が稼働中なら、同じ拡張 ID の署名済み XPI で Firefox 拡張だけを上書き更新してください。拡張の削除やマクロの再取り込みは不要です。
 
 ## 1. 必要なもの
 
@@ -66,6 +66,7 @@ tail -n 12 ~/bridge-test/text85.log
 
 | 表示 | 対応 |
 |---|---|
+| タイムアウト、期限経過 | 拡張の「最終処理」で停止した段階を確認します。部分的な下書きや添付がないか確認し、必要な場合だけ再共有します。 |
 | BUSY / BUSY_CHECK_INBOX | 処理中です。後続の共有は待ち行列に入りません。中継は約 5 分で期限切れになります。 |
 | CHECK_INBOX_CONTENTS / COPY_CHANGED_KEPT / INBOX_PENDING | 残留コピーがないか確認し、停止中に下の退避を行います。 |
 | AM_START_ERROR / TIMEOUT_CHECK_FIREFOX | Termux の前面起動、通常版 Firefox、拡張の有効化を確認します。 |
@@ -81,9 +82,9 @@ python -I ~/bridge-test/file84.py --recover
 
 Download/ChatGPTBridgeTest/in84 の md84_ 付きコピーを隣の in84-recover-日時-識別子 フォルダに移します。想定外のファイルがあれば停止します。共有元の原本には触れません。退避後のコピーは自動削除されません。RECOVER_READY が出たら必要な共有だけをやり直します。
 
-## 旧版から更新する場合
+## Termux の旧 8-2 から更新する場合
 
-8-2 のファイル用・テキスト用ランナーが両方導入済みの端末が対象です。Firefox を同じ拡張 ID の署名済み 0.5.0 に更新してから、別配布の Bridge86_fix1.py を Download に置きます。統合マクロは維持します。
+8-2 のファイル用・テキスト用ランナーが両方導入済みの端末が対象です。Firefox を同じ拡張 ID の署名済み 0.5.2 に更新してから、別配布の Bridge86_fix1.py を Download に置きます。統合マクロは維持します。
 
 ```sh
 python -I /sdcard/Download/Bridge86_fix1.py --upgrade

@@ -1,6 +1,15 @@
 "use strict";
 const $=id=>document.getElementById(id);
 let writing=false;
+function renderResult(r){
+  if(!r)return;
+  const expired=r.mode==="running"&&Date.now()>=r.deadline;
+  const trace=(r.trace||[]).map(t=>t.time.slice(11,19)+" "+t.stage).join("\n");
+  $("result").textContent=[expired?"期限経過・結果未確認":r.mode,r.message,r.time,trace].filter(Boolean).join("\n");
+}
+browser.storage.onChanged?.addListener((changes,area)=>{
+  if(area==="local"&&changes.lastResult)renderResult(changes.lastResult.newValue);
+});
 const status=text=>$("message").textContent=text;
 function valid(){const u=canonical($("threadUrl").value.trim());$("save").disabled=writing||!u||!$("threadName").value.trim();}
 async function refresh(){
@@ -36,7 +45,7 @@ $("save").addEventListener("click",async()=>{
   try{
     await refresh();
     const {lastResult:r}=await browser.storage.local.get("lastResult");
-    if(r)$("result").textContent=[r.mode,r.message,r.time].filter(Boolean).join("\n");
+    renderResult(r);
     const tabs=await browser.tabs.query({active:true,currentWindow:true});
     const tab=tabs.find(t=>canonical(t.url)&&!t.incognito);
     if(tab&&!$("threadUrl").value){

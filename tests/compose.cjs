@@ -18,10 +18,17 @@ globalThis.document={visibilityState:"visible",querySelectorAll:s=>s.includes("f
   return true;
  }};
 globalThis.location=new URL(b);
+globalThis.MutationObserver=class{observe(){} disconnect(){}};
+document.readyState="complete";
+Object.assign(editor,{isContentEditable:true,getClientRects:()=>[{}],closest:()=>null});
 globalThis.browser={runtime:{onMessage:{addListener:f=>handle=f}},storage:{local:{get:async()=>state,set:async o=>Object.assign(state,o)}},
  tabs:{get:async id=>tabs[id],query:async()=>Object.values(tabs),update:async(id,o)=>{updates++;if(o.active)for(const t of Object.values(tabs))t.active=false;return Object.assign(tabs[id],o)},remove:async id=>delete tabs[id]},
  scripting:{executeScript:async({target:t,func,args})=>{assert.equal(t.tabId,scenario==="open"?1:3);assert.equal(args[0],b);assert.equal(args[1],text);assert.deepEqual(args[2],[]);return [{frameId:0,result:await func(...args)}]}}};
 for(const f of ['registry','background'])vm.runInThisContext(fs.readFileSync(__dirname+'/../ext/'+f+'.js','utf8'));
+browser.runtime.sendMessage=async message=>{
+ const tab=Object.values(tabs).find(t=>t.active);
+ return handle(message,{frameId:0,url:tab.url,tab});
+};
 const call=(type,target)=>handle({type,target},{frameId:0,url:relay,tab:tabs[1]});
 (async()=>{
  const p=await call("bridge-job-preview");

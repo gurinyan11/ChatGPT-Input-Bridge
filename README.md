@@ -4,7 +4,20 @@ Android の共有メニューから、Firefox で使っている **既存の Cha
 
 Android で **共有 → MacroDroid → 登録済みの会話** を選びます。宛先と内容を確認し、最後に自分で送信します。
 
-[導入・更新・復旧手順](docs/INSTALL.md) ｜ [データの扱いと制限](docs/DESIGN.md) ｜ [ビルドと試験](docs/BUILD.md) ｜ [v0.5.0 の変更点](RELEASE.md)
+[導入・更新・復旧手順](docs/INSTALL.md) ｜ [データの扱いと制限](docs/DESIGN.md) ｜ [ビルドと試験](docs/BUILD.md) ｜ [v0.5.2 の変更点](RELEASE.md)
+
+## ダウンロード
+
+**最新版 v0.5.2**
+
+- [Firefox 用の署名済み XPI](https://github.com/gurinyan11/ChatGPT-Input-Bridge/raw/refs/heads/main/downloads/v0.5.2/59307337008e43999992-0.5.2.xpi)
+- [Android 用 ZIP（新規導入）](https://github.com/gurinyan11/ChatGPT-Input-Bridge/raw/refs/heads/main/downloads/v0.5.2/ChatGPT-Input-Bridge-v0.5.2-Android.zip)
+- [旧 8-2 からの更新用スクリプト](https://github.com/gurinyan11/ChatGPT-Input-Bridge/raw/refs/heads/main/downloads/v0.5.2/Bridge86_fix1.py) ｜ [SHA-256 一覧](downloads/v0.5.2/SHA256SUMS)
+- [AMO 提出用 ZIP](downloads/v0.5.2/ChatGPT-Input-Bridge-v0.5.2-AMO.zip) ｜ [ソース ZIP](downloads/v0.5.2/ChatGPT-Input-Bridge-v0.5.2-source.zip)
+
+[旧版 v0.5.1](downloads/v0.5.1/) ｜ [v0.5.0](downloads/v0.5.0/)
+
+既存の v0.5.0 / v0.5.1 からは署名済み XPI で上書き更新できます。Termux と MacroDroid の再導入は不要です。
 
 ## 使い方
 
@@ -17,7 +30,7 @@ Android で **共有 → MacroDroid → 登録済みの会話** を選びます�
 
 ## 対応範囲
 
-| 項目 | v0.5.0 |
+| 項目 | v0.5.2 |
 |---|---|
 | テキスト・URL | UTF-8 で最大 32 KiB、200 行 |
 | 画像・ファイル | 1〜5 件、合計 64 MiB、同名不可 |
@@ -27,18 +40,11 @@ Android で **共有 → MacroDroid → 登録済みの会話** を選びます�
 
 上限は Bridge 側の値です。個々の形式やサイズを ChatGPT 側で受け付けるかは別途確認してください。ファイルと本文の同時投入、公開共有リンク、プライベートタブには対応していません。複数のタブに同じ宛先がある場合は停止します。
 
-## 導入するもの
+## v0.5.0 または v0.5.1 からの更新
 
-**新規導入は次の 2 ファイルを使用します。**
+同じ拡張 ID の署名済み v0.5.2 XPI で上書き更新します。既存の Termux 8-4 fix1、統合マクロ 8-2、登録先を維持します。
 
-1. [Firefox 用の署名済み XPI](https://github.com/gurinyan11/ChatGPT-Input-Bridge/raw/refs/heads/main/downloads/v0.5.0/59307337008e43999992-0.5.0.xpi)
-2. [Android 用 ZIP（Termux・MacroDroid）](https://github.com/gurinyan11/ChatGPT-Input-Bridge/raw/refs/heads/main/downloads/v0.5.0/ChatGPT-Input-Bridge-v0.5.0-Android.zip)
-
-[旧 8-2 からの更新用スクリプト](https://github.com/gurinyan11/ChatGPT-Input-Bridge/raw/refs/heads/main/downloads/v0.5.0/Bridge86_fix1.py) ｜ [SHA-256 一覧](downloads/v0.5.0/SHA256SUMS)
-
-- **Firefox** に Mozilla 署名済みの ChatGPT Input Bridge 0.5.0 を導入します。XPI と Android 用 ZIP は別ファイルです。
-- **Android** では `ChatGPT-Input-Bridge-v0.5.0-Android.zip` を展開し、Termux の初期設定と MacroDroid のマクロ取り込みを行います。[初回の設定](docs/INSTALL.md)を参照してください。
-- 既に拡張 0.5.0、統合共有 8-2、Termux 8-4 fix1 を使っている場合はそのまま使えます。再インポートは不要です。
+このソースから `python3 build.py` を実行すると、未署名 AMO 用 ZIP と新規導入用 Android ZIP が dist に生成されます。Firefox 用 XPI の署名は Mozilla で別途行います。
 
 本プロジェクトは個人が開発した非公式ツールです。ChatGPT の Web 画面に依存します。画面構造や日本語ラベルの変更により動作しなくなる場合があります。
 

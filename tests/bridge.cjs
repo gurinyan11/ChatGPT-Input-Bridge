@@ -11,9 +11,12 @@ const tabs={1:{id:1,url:relay,active:true,status:'complete'},2:{id:2,url:a,activ
 if(scenario==='open')delete tabs[3];
 if(scenario==='duplicate')tabs[4]={id:4,url:b,active:false,status:'complete'};
 const editor={textContent:'',isConnected:true,querySelector(){return null}};
-const inp={files:[],dispatchEvent(e){assert.equal(e.type,'change');changes++}};
+const inp={isConnected:true,files:[],dispatchEvent(e){assert.equal(e.type,'change');changes++}};
 globalThis.document={visibilityState:'visible',querySelectorAll(s){return s.includes('file')?[inp]:[editor]}};
 globalThis.location=new URL(b);
+globalThis.MutationObserver=class{observe(){} disconnect(){}};
+document.readyState="complete";
+Object.assign(editor,{isContentEditable:true,getClientRects:()=>[{}],closest:()=>null});
 globalThis.DataTransfer=class{files=[];items={add:f=>this.files.push(f)}};
 globalThis.browser={runtime:{onMessage:{addListener:f=>handle=f}},storage:{local:{get:async()=>state,set:async o=>Object.assign(state,o)}},
  tabs:{get:async id=>tabs[id],query:async()=>Object.values(tabs),update:async(id,o)=>{updates++;if(o.active)for(const t of Object.values(tabs))t.active=false;return Object.assign(tabs[id],o)},remove:async id=>delete tabs[id]},
@@ -24,9 +27,11 @@ globalThis.browser={runtime:{onMessage:{addListener:f=>handle=f}},storage:{local
 vm.runInThisContext(fs.readFileSync('ext/registry.js','utf8'));
 vm.runInThisContext(fs.readFileSync('ext/background.js','utf8'));
 browser.runtime.sendMessage=async message=>{
-  requests++;
+
   const tab=Object.values(tabs).find(x=>x.active);
   const sender={url:tab.url,tab,frameId:0};
+  if(message.type==="bridge-permit")return handle(message,sender);
+  requests++;
   if(requests===1){
     for(const wrong of [{...sender,frameId:1},{...sender,url:a},{...sender,tab:tabs[2]}])
       assert((await handle(message,wrong)).error);

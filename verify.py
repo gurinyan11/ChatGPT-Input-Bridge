@@ -12,7 +12,7 @@ if __name__ == '__main__':
     for filename in EXT:
         if filename.endswith('.js'):
             run('node','--check','ext/'+filename)
-    for filename in ['popup','relay']:
+    for filename in ['popup','relay','deadlines','startup']:
         run('node','tests/'+filename+'.cjs')
     for filename in ['install','test_fix1','test85','recovery','test']:
         run(sys.executable, '-I', '-u', 'tests/'+filename+'.py')
